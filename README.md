@@ -20,6 +20,20 @@ For framework-dependent deployments, use ASP.NET Core Runtime 10.0.15 or later i
 
 See [CHANGELOG.md](CHANGELOG.md) for changes and compatibility notes.
 
+## Hosting on IIS: host hardening
+
+The DKE service is an ASP.NET Core application. It is not affected by CVE-2026-142748 (NemesIIS), which targets classic ASP.NET on .NET Framework.
+
+When the service is hosted on IIS on Windows Server, the DKE endpoint must be reachable from the internet. Harden the host accordingly:
+
+- Apply the December 2026 .NET Framework security update and reboot. Windows Server ships .NET Framework for compatibility, and an unpatched host exposes the stock Default Web Site and classic ASP.NET handlers to NemesIIS.
+- Remove or disable the stock Default Web Site and any classic ASP.NET `.aspx` handlers that the DKE site does not need.
+- Keep the DKE site on the minimum set of bindings, behind a WAF where possible.
+- Do not store private keys or secrets in plaintext `appsettings.json` on a host that can be compromised. Use a secret store, and rotate the private key if it was stored in clear in `appsettings.json` and the host may have been exposed.
+- Monitor IIS logs for the request patterns associated with this exploitation, such as `(X(`, `WinSxS`, `aspnet_webadmin`, `.aspx`, and `..?`.
+
+This is deployment guidance. It does not change the DKE protocol or the sample code.
+
 ## Warning
 
 IMPORTANT NOTICE: This project includes code for encryption libraries. You are responsible for complying with all applicable international and national laws that apply to this software, including the U.S. Export Administration Regulations, as well as end-user, end use and destination restrictions by U.S. and other governments.
